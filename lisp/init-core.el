@@ -1,0 +1,316 @@
+;; package management
+
+(require 'package)
+
+(setq package-archives '(("org"       . "http://orgmode.org/elpa/")
+                         ("gnu"       . "http://elpa.gnu.org/packages/")
+                         ("melpa"     . "https://melpa.org/packages/"))
+												 use-package-always-ensure t)
+(package-initialize)
+
+(unless (package-installed-p 'use-package)
+  (package-refresh-contents)
+  (package-install 'use-package))
+(require 'use-package)
+
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name
+        "straight/repos/straight.el/bootstrap.el"
+        (or (bound-and-true-p straight-base-dir)
+            user-emacs-directory)))
+      (bootstrap-version 7))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+        (url-retrieve-synchronously
+         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+         'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (load bootstrap-file nil 'nomessage))
+
+(straight-use-package 'use-package)
+
+(setq use-package-compute-statistics t)
+
+;; sane defaults
+(use-package emacs
+  :init
+  (setq delete-old-versions -1 )		; delete excess backup versions silently
+  (setq version-control t )					; use version control
+  (setq vc-make-backup-files t )		; make backups file even when in version controlled dir
+  (setq backup-directory-alist `(("." . "~/.emacs.d/backups")) ) ; which directory to put backups file
+  (setq vc-follow-symlinks t )				       ; don't ask for confirmation when opening symlinked file
+  (setq auto-save-file-name-transforms '((".*" "~/.emacs.d/auto-save-list/" t)) ) ; transform backups file name
+  (setq inhibit-startup-screen t )	; inhibit useless and old-school startup screen
+  (setq ring-bell-function 'ignore )	; silent bell when you make a mistake
+  (setq coding-system-for-read 'utf-8 )	; use utf-8 by default
+  (setq coding-system-for-write 'utf-8 )
+  (setq sentence-end-double-space nil)	; sentence SHOULD end with only a point.
+  (setq default-fill-column 120)				; toggle wrapping text at the 80th character
+  (setq show-trailing-whitespace t)
+  (defalias 'yes-or-no-p 'y-or-n-p)			; life is too short
+  (setq-default indent-tabs-mode nil
+                tab-width 2)
+  (recentf-mode t)
+
+  (setq vc-follow-symlinks t)
+  ;; clean up the mode line
+  (display-time-mode -1)
+  (setq column-number-mode t)
+
+  (set-frame-position nil 0 -24)
+  (add-to-list 'default-frame-alist '(fullscreen . maximized))
+  )
+
+;; garbage collection
+(use-package gcmh
+  :demand
+  :config
+  (gcmh-mode 1))
+
+
+;; keybindings
+(use-package general
+  :config
+  (general-evil-setup)
+
+  (general-create-definer cat/leader-keys
+    :states '(normal insert visual emacs)
+    :keymaps 'override
+    :prefix "SPC"
+    :global-prefix "C-SPC")
+
+  (general-create-definer cat/local-leader-keys
+    :states '(normal visual)
+    :keymaps 'override
+    :prefix ","
+    :global-prefix "SPC m")
+
+  (cat/leader-keys
+    ;; "/"   'counsel-ag
+    "TAB" '(cat/switch-to-other-buffer :which-key "prev buffer")
+    "SPC" 'counsel-M-x
+    "<escape>" 'keyboard-escape-quit
+
+    ;; Buffers
+    "b" '(:ignore t :which-key "Buffers")
+    "bb" 'ivy-switch-buffer
+    "bd" 'kill-current-buffer
+
+    ;; Emacs
+    "e" '(:ignore t :which-key "Emacs")
+    "ee" 'cat/edit-emacs-config
+    "er" 'cat/reload-emacs-config
+
+		;; Files
+		"f" '(:ignore t :which-key "Files")
+		"ff" 'counsel-find-file
+		"fs" 'save-buffer
+
+    "g" '(:ignore t :which-key "git")
+
+    "s" '(:ignore t :which-key "Search")
+    "sf" 'counsel-rg
+
+    "t"  '(:ignore t :which-key "toggle")
+    "t d"  '(toggle-debug-on-error :which-key "debug on error")
+    "t l" '(display-line-numbers-mode :wk "line numbers")
+    "t w" '((lambda () (interactive) (toggle-truncate-lines)) :wk "word wrap")
+
+    ;; Windows
+		"w" '(:ignore t :which-key "Windows")
+    "wd"  'delete-window
+    "wl"  'windmove-right
+    "wh"  'windmove-left
+    "wk"  'windmove-up
+    "wj"  'windmove-down
+    "ws"  'split-window-below
+    "wv"  'split-window-right
+
+    ;; custom
+    ;;";" '(:ignore t :which-key "Custom")
+    ;;";;" 'evilnc-comment-operator
+    ";"	'evilnc-comment-operator
+
+    ;; Applications
+    ;; "a" '(:ignore t :which-key "Applications")
+    ;; "ar" 'ranger
+    "ad" 'dired)
+  :init
+  (defun cat/edit-emacs-config ()
+    (interactive)
+    (find-file "~/.emacs.d/init.el"))
+
+  (defun cat/reload-emacs-config ()
+    (interactive)
+    (load user-init-file))
+
+  (defun cat/switch-to-other-buffer ()
+    (interactive)
+    (switch-to-buffer nil))
+  )
+
+;; Vim mode
+(use-package evil
+  :init
+  (setq evil-want-C-u-scroll t)
+  (setq evil-want-integration t)
+  (setq evil-want-keybinding nil)
+  :config
+  (evil-mode 1)
+  (evil-set-undo-system 'undo-redo)
+  (setq-default evil-escape-delay 0.2))
+
+(use-package key-chord
+  :config
+  (key-chord-mode 1)
+  (key-chord-define evil-insert-state-map "fd" 'evil-normal-state))
+
+
+(use-package evil-collection
+  :after evil
+  :demand
+  :init
+  (setq evil-collection-magit-use-z-for-folds nil)
+  :config
+  (evil-collection-init))
+
+(use-package evil-goggles
+  :after evil
+  :demand
+  :init
+  (setq evil-goggles-duration 0.05)
+  :config
+  (push '(evil-operator-eval
+          :face evil-goggles-yank-face
+          :switch evil-goggles-enable-yank
+          :advice evil-goggles--generic-async-advice)
+        evil-goggles--commands)
+  (evil-goggles-mode)
+  (evil-goggles-use-diff-faces))
+
+(use-package evil-snipe
+  :after evil
+  :demand
+  :config
+  (evil-snipe-mode +1)
+  (evil-snipe-override-mode +1)
+  (add-hook 'magit-mode-hook 'turn-off-evil-snipe-override-mode))
+
+(use-package evil-nerd-commenter
+  :after general
+  :general
+  (general-nvmap
+    "gc" 'evilnc-comment-operator
+    "gC" 'evilnc-copy-and-comment-operator))
+
+(use-package evil-surround
+  :after general
+  :general
+  (:states 'operator
+   "s" 'evil-surround-edit
+   "S" 'evil-Surround-edit)
+  (:states 'visual
+   "s" 'evil-surround-region
+   "gS" 'evil-Surround-region))
+
+;; Which Key
+(use-package which-key
+  :init
+  (setq which-key-separator " ")
+  (setq which-key-prefix-prefix "+")
+  :config
+  (which-key-mode))
+
+;; Ivy & friends
+(use-package ivy)
+(use-package counsel)
+
+(use-package persistent-scratch
+  :general
+  (cat/leader-keys
+    "bs" '((lambda ()
+             "Load persistent-scratch if not already loaded"
+             (interactive)
+             (progn
+               (unless (boundp 'persistent-scratch-mode)
+                 (require 'persistent-scratch))
+               (pop-to-buffer "*scratch*")))
+           :wk "scratch"))
+  :init
+  (setq persistent-scratch-autosave-interval 60)
+  :config
+  (persistent-scratch-setup-default))
+
+;; Project management
+(use-package projectile
+  :demand
+  :init
+  (setq projectile-completion-system 'ivy)
+  :general
+  (cat/leader-keys
+    :states 'normal
+    "p" '(:keymap projectile-command-map :which-key "project")
+    "p <escape>" 'keyboard-escape-quit
+    "p a" '(projectile-add-known-project :wk "add known")
+    "p F" '(lc/projectile-find-file-all :wk "find file (all)")
+    "p t" '(projectile-run-vterm :wk "term")
+    "pp" 'projectile-persp-switch-project
+    "pf" 'counsel-projectile)
+  :config
+  (projectile-mode))
+
+(use-package counsel-projectile
+  :config
+  (counsel-projectile-mode))
+
+;; Workspaces
+(use-package perspective
+  :commands (persp-new persp-switch persp-state-save)
+  :general
+  (cat/leader-keys
+    "l" '(:ignore true :wk "tab")
+    "l l" 'persp-switch
+    "l TAB" 'persp-switch-last
+    "l x" 'persp-kill
+    "l p" 'persp-prev
+    "l n" 'persp-next
+    "l d" '((lambda () (interactive) (persp-kill (persp-current-name))) :wk "kill current")
+    "l D" '((lambda () (interactive) (persp-kill (persp-names))) :wk "kill all")
+    "l m" '(cat/main-tab :wk "main"))
+  :init
+  (setq persp-suppress-no-prefix-key-warning t)
+  (setq persp-state-default-file (expand-file-name ".persp" user-emacs-directory))
+  (defun cat/main-tab ()
+    "Jump to the dashboard buffer, if doesn't exists create one."
+    (interactive)
+    (persp-switch "main")
+    (switch-to-buffer dashboard-buffer-name)
+    (dashboard-mode)
+    (dashboard-insert-startupify-lists)
+    (dashboard-refresh-buffer))
+  :config
+  (persp-mode)
+  (add-hook 'kill-emacs-hook #'persp-state-save))
+
+(use-package persp-projectile
+  :after projectile)
+
+(use-package avy
+  :general
+  (general-def
+    :states '(normal visual motion)
+    :keymaps 'override
+    
+    ;; hack to support magit stages
+    "s" (lambda ()
+          (interactive)
+          (if (eq major-mode 'magit-status-mode)
+              (call-interactively 'magit-stage)
+            (call-interactively 'evil-avy-goto-char-timer)))
+    "gl" 'evil-avy-goto-line
+    ";" 'avy-resume
+    ))
+
+(provide 'init-core)

@@ -3,6 +3,7 @@
 quelpa
 backups
 .persistent-scratch
+.persp
 straight
 
 *.db
