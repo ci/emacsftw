@@ -88,14 +88,14 @@
     :global-prefix "SPC m")
 
   (cat/leader-keys
-    ;; "/"   'counsel-ag
+    "/"   'helm-rg
     "TAB" '(cat/switch-to-other-buffer :which-key "prev buffer")
-    "SPC" 'counsel-M-x
+    "SPC" 'helm-M-x
     "<escape>" 'keyboard-escape-quit
 
     ;; Buffers
     "b" '(:ignore t :which-key "Buffers")
-    "bb" 'ivy-switch-buffer
+    "bb" 'helm-mini
     "bd" 'kill-current-buffer
 
     ;; Emacs
@@ -105,13 +105,13 @@
 
 		;; Files
 		"f" '(:ignore t :which-key "Files")
-		"ff" 'counsel-find-file
+		"ff" 'helm-find-files
 		"fs" 'save-buffer
 
     "g" '(:ignore t :which-key "git")
 
     "s" '(:ignore t :which-key "Search")
-    "sf" 'counsel-rg
+    "sf" 'helm-rg
 
     "t"  '(:ignore t :which-key "toggle")
     "t d"  '(toggle-debug-on-error :which-key "debug on error")
@@ -223,9 +223,7 @@
   :config
   (which-key-mode))
 
-;; Ivy & friends
-(use-package ivy)
-(use-package counsel)
+(use-package helm :straight t)
 
 (use-package persistent-scratch
   :general
@@ -247,23 +245,28 @@
 (use-package projectile
   :demand
   :init
-  (setq projectile-completion-system 'ivy)
+  (setq projectile-completion-system 'helm)
   :general
   (cat/leader-keys
     :states 'normal
     "p" '(:keymap projectile-command-map :which-key "project")
     "p <escape>" 'keyboard-escape-quit
+    "p b" 'projectile-switch-to-buffer
     "p a" '(projectile-add-known-project :wk "add known")
-    "p F" '(lc/projectile-find-file-all :wk "find file (all)")
+    "p f" 'projectile-find-file-dwim
     "p t" '(projectile-run-vterm :wk "term")
-    "pp" 'projectile-persp-switch-project
-    "pf" 'counsel-projectile)
+    "p s" 'helm-projectile-rg
+    "p p" 'projectile-persp-switch-project
+    )
   :config
   (projectile-mode))
 
-(use-package counsel-projectile
+(use-package helm-projectile
+  :after projectile helm
   :config
-  (counsel-projectile-mode))
+  (helm-projectile-on))
+
+;; (use-package helm-rg :after helm)
 
 ;; Workspaces
 (use-package perspective
