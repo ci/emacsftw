@@ -207,6 +207,12 @@
   (evil-set-undo-system 'undo-redo)
   (setq-default evil-escape-delay 0.2))
 
+(use-package evil-collection
+  :after evil
+  :custom (evil-collection-setup-minibuffer t)
+  :config
+  (evil-collection-init))
+
 (use-package key-chord
   :config
   (key-chord-mode 1)
