@@ -107,6 +107,11 @@
 		"f" '(:ignore t :which-key "Files")
 		"ff" 'helm-find-files
 		"fs" 'save-buffer
+    "fy" '(:ignore t :which-key "Yank/Copy")
+    "fy d" '(cat/copy-directory-path :wk "directory path")
+    "fy n" '(cat/copy-file-name :wk "file name")
+    "fy N" '(cat/copy-file-name-base :wk "file name without extension")
+    "fy y" '(cat/copy-file-path :wk "file path")
 
     "g" '(:ignore t :which-key "git")
 
@@ -149,6 +154,46 @@
   (defun cat/switch-to-other-buffer ()
     (interactive)
     (switch-to-buffer nil))
+
+  (defun cat/copy-file-path ()
+    "Copy the current buffer's path to the kill ring."
+    (interactive)
+    (let ((file-name (buffer-file-name)))
+      (if file-name
+          (progn
+            (kill-new file-name)
+            (message "Copied buffer file name '%s' to the clipboard." file-name))
+        (message "No file associated with this buffer."))))
+
+  (defun cat/copy-file-name ()
+    "Copy the current buffer's file name to the kill ring."
+    (interactive)
+    (let ((file-name (buffer-file-name)))
+      (if file-name
+          (progn
+            (kill-new (file-name-nondirectory file-name))
+            (message "Copied buffer file name '%s' to the clipboard." (file-name-nondirectory file-name)))
+        (message "No file associated with this buffer."))))
+
+  (defun cat/copy-file-name-base ()
+    "Copy the current buffer's file name to the kill ring."
+    (interactive)
+    (let ((file-name (buffer-file-name)))
+      (if file-name
+          (progn
+            (kill-new (file-name-base file-name))
+            (message "Copied buffer file name '%s' to the clipboard." (file-name-base file-name)))
+        (message "No file associated with this buffer."))))
+
+  (defun cat/copy-directory-path ()
+    "Copy the current buffer's directory path to the kill ring."
+    (interactive)
+    (let ((file-name (buffer-file-name)))
+      (if file-name
+          (progn
+            (kill-new (file-name-directory file-name))
+            (message "Copied buffer directory '%s' to the clipboard." (file-name-directory file-name)))
+        (message "No file associated with this buffer."))))
   )
 
 ;; Vim mode
