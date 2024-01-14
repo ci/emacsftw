@@ -351,6 +351,25 @@
 (use-package persp-projectile
   :after projectile)
 
+(use-package eyebrowse
+  :after perspective
+  :general
+  (cat/leader-keys
+    "l w" '(:ignore true :wk "Window layout")
+    "l w w" 'eyebrowse-switch-to-window-config
+    "l w 1" 'eyebrowse-switch-to-window-config-1
+    "l w 2" 'eyebrowse-switch-to-window-config-2
+    "l w 3" 'eyebrowse-switch-to-window-config-3
+    "l w 4" 'eyebrowse-switch-to-window-config-4
+    "l w 5" 'eyebrowse-switch-to-window-config-5
+    "l w 6" 'eyebrowse-switch-to-window-config-6
+    "l w 7" 'eyebrowse-switch-to-window-config-7
+    "l w 8" 'eyebrowse-switch-to-window-config-8
+    "l w 9" 'eyebrowse-switch-to-window-config-9
+    "l w 0" 'eyebrowse-switch-to-window-config-0)
+  :config
+  (eyebrowse-mode t))
+
 (use-package avy
   :general
   (general-def
