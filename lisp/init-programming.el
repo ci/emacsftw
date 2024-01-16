@@ -55,7 +55,7 @@ tab-indent."
     "g b" 'magit-blame
     "g g" 'magit-status
     "g G" 'magit-status-here
-    "g l" 'magit-log)
+    "g L" 'magit-log)
   (general-nmap
     :keymaps '(magit-status-mode-map
                magit-stash-mode-map
@@ -77,5 +77,13 @@ tab-indent."
   (evil-define-key* '(normal visual) magit-mode-map
     "zz" #'evil-scroll-line-to-center)
   )
+
+(use-package git-link
+  :general
+  (cat/leader-keys
+    "gl" '(:ignore t :which-key "Links")
+    "gl l" 'git-link)
+  :init
+  (setq git-link-use-commit t))
 
 (provide 'init-programming)
