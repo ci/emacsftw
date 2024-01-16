@@ -53,6 +53,7 @@ tab-indent."
   :general
   (cat/leader-keys
     "g b" 'magit-blame
+    "g s" 'magit-status
     "g g" 'magit-status
     "g G" 'magit-status-here
     "g L" 'magit-log)
@@ -67,7 +68,7 @@ tab-indent."
     "<escape>" #'transient-quit-one
     "s" #'magit-stage)
   :init
-  (setq magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+  (setq magit-display-buffer-function 'magit-display-buffer-traditional)
   (setq magit-log-arguments '("--graph" "--decorate" "--color"))
   (setq git-commit-fill-column 72)
   (setq magit-hunk-section-map (make-sparse-keymap))
