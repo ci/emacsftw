@@ -294,7 +294,10 @@
   :config
   (which-key-mode))
 
-(use-package helm :straight t)
+(use-package helm
+  :straight t
+  :config
+  (helm-mode 1))
 
 (use-package persistent-scratch
   :general
