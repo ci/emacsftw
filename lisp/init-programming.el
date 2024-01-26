@@ -67,6 +67,20 @@ tab-indent."
     "TAB" #'magit-section-toggle
     "<escape>" #'transient-quit-one
     "s" #'magit-stage)
+  (cat/local-leader-keys
+    :keymaps 'with-editor-mode-map
+    :states '(normal motion)
+    "," #'with-editor-finish
+    "c" #'with-editor-finish
+    "a" #'with-editor-cancel
+    "k" #'with-editor-cancel)
+  (cat/local-leader-keys
+    :states '(normal motion)
+    :keymaps 'magit-log-select-mode-map
+    "," #'magit-log-select-pick
+    "c" #'magit-log-select-pick
+    "a" #'magit-log-select-quit
+    "k" #'magit-log-select-quit)
   :init
   (setq magit-display-buffer-function 'magit-display-buffer-traditional)
   (setq magit-log-arguments '("--graph" "--decorate" "--color"))
