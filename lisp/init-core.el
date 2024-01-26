@@ -131,7 +131,9 @@
     "wk"  'windmove-up
     "wj"  'windmove-down
     "ws"  'split-window-below
+    "wS"  'split-window-below-and-focus
     "wv"  'split-window-right
+    "wV"  'split-window-right-and-focus
 
     ;; custom
     ;;";" '(:ignore t :which-key "Custom")
@@ -194,6 +196,24 @@
             (kill-new (file-name-directory file-name))
             (message "Copied buffer directory '%s' to the clipboard." (file-name-directory file-name)))
         (message "No file associated with this buffer."))))
+
+  (defun split-window-below-and-focus ()
+    "Split the window vertically and focus the new window."
+    (interactive)
+    (split-window-below)
+    (windmove-down)
+    (when (and (boundp 'golden-ratio-mode)
+               (symbol-value golden-ratio-mode))
+      (golden-ratio)))
+
+  (defun split-window-right-and-focus ()
+    "Split the window horizontally and focus the new window."
+    (interactive)
+    (split-window-right)
+    (windmove-right)
+    (when (and (boundp 'golden-ratio-mode)
+               (symbol-value golden-ratio-mode))
+      (golden-ratio)))
   )
 
 ;; Vim mode
