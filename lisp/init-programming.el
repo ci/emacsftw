@@ -93,6 +93,10 @@ tab-indent."
     "zz" #'evil-scroll-line-to-center)
   )
 
+;; more beautiful diffs
+(use-package magit-delta
+  :hook (magit-mode . magit-delta-mode))
+
 (use-package git-link
   :general
   (cat/leader-keys
@@ -100,5 +104,89 @@ tab-indent."
     "gl l" 'git-link)
   :init
   (setq git-link-use-commit t))
+
+;; General code stuff
+
+(use-package flycheck
+  :config (global-flycheck-mode 1))
+
+(use-package flycheck-indicator
+  :hook (flycheck-mode . flycheck-indicator-mode))
+
+(use-package flyspell
+  :ensure t
+  :hook ((markdown-mode org-mode) . flyspell-mode)
+  :custom (flyspell-use-meta-tab nil)
+  (flyspell-auto-correct-binding (kbd "")))
+
+(use-package treesit-auto
+  :straight t
+  :custom (treesit-auto-install t)
+  :config (global-treesit-auto-mode 1))
+
+(use-package rainbow-delimiters
+  :hook (prog-mode . rainbow-delimiters-mode))
+
+(use-package rainbow-mode
+  :hook css-mode)
+
+(use-package paren
+  :custom ((show-paren-style 'parenthesis)
+           (show-paren-delay 0))
+  :config (show-paren-mode 1))
+
+(use-package whitespace
+  :hook ((prog-mode text-mode) . whitespace-mode)
+  :custom (whitespace-line-column nil)
+  (whitespace-style '(face trailing tabs missing-newline-at-eof empty indentation)))
+
+;; RUBY
+
+(use-package rubocop
+  :hook ((ruby-mode enh-ruby-mode) . rubocop-mode))
+
+;; Markdown
+
+(use-package markdown-mode
+  :hook (markdown-mode . auto-fill-mode)
+  :custom (markdown-gfm-use-electric-backquote nil))
+
+;; yaml
+
+(use-package yaml-mode)
+
+
+;; AucTeX
+
+(use-package auctex
+  :config
+  (setq TeX-auto-save t)
+  (setq TeX-parse-self t)
+  (setq-default TeX-master nil)
+  (add-hook 'LaTeX-mode-hook 'visual-line-mode)
+  (add-hook 'LaTeX-mode-hook 'flyspell-mode)
+  (add-hook 'LaTeX-mode-hook 'LaTeX-math-mode)
+  (add-hook 'LaTeX-mode-hook 'turn-on-reftex)
+  (setq reftex-plug-into-AUCTeX t)
+  (setq TeX-PDF-mode t)
+
+  ;; Use Skim as viewer, enable source <-> PDF sync
+  ;; make latexmk available via C-c C-c
+  ;; Note: SyncTeX is setup via ~/.latexmkrc (see below)
+  (add-hook 'LaTeX-mode-hook (lambda ()
+                               (push
+                                '("latexmk" "latexmk -pdf %s" TeX-run-TeX nil t
+                                  :help "Run latexmk on file")
+                                TeX-command-list)))
+  (add-hook 'TeX-mode-hook #'(lambda () (setq TeX-command-default "latexmk")))
+
+  ;; use Skim as default pdf viewer
+  ;; Skim's displayline is used for forward search (from .tex to .pdf)
+  ;; option -b highlights the current line; option -g opens Skim in the background  
+  (setq TeX-view-program-selection '((output-pdf "PDF Viewer")))
+  (setq TeX-view-program-list
+        '(("PDF Viewer" "/Applications/Skim.app/Contents/SharedSupport/displayline -b -g %n %o %b")))
+  )
+
 
 (provide 'init-programming)

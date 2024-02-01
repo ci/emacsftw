@@ -5,6 +5,7 @@ backups
 .persistent-scratch
 .persp
 straight
+tree-sitter
 
 *.db
 *.elc

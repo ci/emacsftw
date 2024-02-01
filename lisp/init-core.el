@@ -117,6 +117,7 @@
 
     "s" '(:ignore t :which-key "Search")
     "sf" 'helm-rg
+    "sl" 'helm-resume
 
     "t"  '(:ignore t :which-key "toggle")
     "t d"  '(toggle-debug-on-error :which-key "debug on error")
@@ -398,7 +399,7 @@
   (general-def
     :states '(normal visual motion)
     :keymaps 'override
-    
+
     ;; hack to support magit stages
     "s" (lambda ()
           (interactive)
@@ -408,5 +409,20 @@
     "gl" 'evil-avy-goto-line
     ";" 'avy-resume
     ))
+
+(use-package so-long
+  :config (global-so-long-mode 1))
+
+;; hide minor modes
+(use-package minions
+  :custom (minions-prominent-modes '(flycheck-mode
+                                     projectile-mode))
+  :config (minions-mode 1))
+
+(use-package deadgrep
+  :commands (deadgrep--read-search-term) ;; used by deadgrep-extended
+  :general
+  (cat/leader-keys
+    "p r" 'deadgrep))
 
 (provide 'init-core)
