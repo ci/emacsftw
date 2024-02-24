@@ -154,9 +154,25 @@
     (interactive)
     (load user-init-file))
 
+  ;; print (window-prev-buffers) for debug
   (defun cat/switch-to-other-buffer ()
-    (interactive)
-    (switch-to-buffer nil))
+    "Switch back and forth between current and last buffer in the
+current window, limited to buffers within the current perspective."
+  (interactive)
+  (let* ((buffer-list (persp-current-buffers)) ; Get list of buffers in the current perspective
+         (current-buffer (current-buffer))
+         (window (selected-window)) ; Operate on the current window
+         (prev-buffers (window-prev-buffers window))
+         (target-buffer
+          (seq-find (lambda (buffer-info)
+                      (let ((buffer (car buffer-info)))
+                        (and (not (eq buffer current-buffer))
+                             (member buffer buffer-list))))
+                    prev-buffers)))
+    ;; If a suitable buffer was found, switch to it
+    (if target-buffer
+        (set-window-buffer window (car target-buffer))
+      (message "No suitable buffer found in the current perspective."))))
 
   (defun cat/copy-file-path ()
     "Copy the current buffer's path to the kill ring."
