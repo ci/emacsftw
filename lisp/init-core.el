@@ -396,6 +396,8 @@ current window, limited to buffers within the current perspective."
   :general
   (cat/leader-keys
     "l w" '(:ignore true :wk "Window layout")
+    "l w d" 'eyebrowse-close-window-config
+    "l w TAB" 'eyebrowse-last-window-config
     "l w w" 'eyebrowse-switch-to-window-config
     "l w 1" 'eyebrowse-switch-to-window-config-1
     "l w 2" 'eyebrowse-switch-to-window-config-2

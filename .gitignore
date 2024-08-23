@@ -6,6 +6,7 @@ backups
 .persp
 straight
 tree-sitter
+lsp-cache
 
 *.db
 *.elc
